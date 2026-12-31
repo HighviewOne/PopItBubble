@@ -147,7 +147,7 @@
     .btn:active { transform: translateY(0); }
     .btn-primary {
       background: linear-gradient(135deg, var(--pink), var(--purple));
-      color: #fff;
+      color: #1A1A2E;
       box-shadow: 0 8px 30px rgba(196,77,255,.35);
     }
     .btn-secondary {
@@ -178,6 +178,8 @@
     .bubble {
       width: 52px;
       height: 52px;
+      padding: 0;
+      border: none;
       border-radius: 50%;
       cursor: pointer;
       position: relative;
@@ -278,8 +280,8 @@
       font-size: .9rem;
       font-weight: 600;
       letter-spacing: .02em;
-      /* Keeps white labels readable on the light parts of the gradients. */
-      text-shadow: 0 1px 2px rgba(0,0,0,.55);
+      /* Dark text: white fails contrast on these light gradients. */
+      color: #1A1A2E;
     }
 
     /* ── Download section ── */
@@ -317,12 +319,17 @@
       .bubble { width: 44px; height: 44px; }
       .pop-grid { gap: 8px; padding: 16px; }
     }
+    .bubble:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after { animation: none !important; transition: none !important; }
+    }
   </style>
 </head>
 <body>
 
 <!-- Floating bubble background -->
-<canvas id="bubble-bg"></canvas>
+<canvas id="bubble-bg" aria-hidden="true"></canvas>
 
 <nav>
   <a href="#" class="nav-brand">🫧 PopItBubble</a>
@@ -367,6 +374,7 @@
     </div>
     <div class="demo-wrap">
       <div>
+        <div id="demoStatus" role="status" style="text-align:center;color:#FF6B9D;font-weight:800;font-size:1.2rem;min-height:1.6em;margin-bottom:8px;"></div>
         <div class="pop-grid" id="demoGrid"></div>
         <div class="demo-reset"><button onclick="resetDemo()">↺ Reset bubbles</button></div>
       </div>
@@ -428,7 +436,7 @@
       <div class="themes-row">
         <span class="theme-chip" style="background:linear-gradient(135deg,#FF6B9D,#C44DFF,#4D9FFF,#4DFFB4,#FFD14D);">🌈 Rainbow</span>
         <span class="theme-chip" style="background:linear-gradient(135deg,#FFB3D1,#FF4D94);">🌸 Pink</span>
-        <span class="theme-chip" style="background:linear-gradient(135deg,#B3D9FF,#0066CC);">💙 Blue</span>
+        <span class="theme-chip" style="background:linear-gradient(135deg,#B3D9FF,#4DA6FF);">💙 Blue</span>
         <span class="theme-chip" style="background:linear-gradient(135deg,#FFD1DC,#E8D1FF,#D1F0FF);">🎀 Pastel</span>
         <span class="theme-chip" style="background:linear-gradient(135deg,#FF00FF,#00FFFF,#00FF41,#FFFF00);">⚡ Neon</span>
         <span class="theme-chip" style="background:linear-gradient(135deg,#FF6EB4,#FF9A3C,#FFE44D,#5CC8FF,#C87CFF);">🍬 Candy</span>
@@ -489,6 +497,8 @@
       });
     }
 
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
     function draw() {
       ctx.clearRect(0, 0, canvas.width, canvas.height);
       for (const b of bubbles) {
@@ -504,8 +514,11 @@
         if (b.y < -b.r) b.y = canvas.height + b.r;
         if (b.y > canvas.height + b.r) b.y = -b.r;
       }
-      requestAnimationFrame(draw);
+      // With reduced motion, draw one still frame.
+      if (!reduceMotion.matches) requestAnimationFrame(draw);
     }
+    window.addEventListener('resize', () => { if (reduceMotion.matches) draw(); });
+    reduceMotion.addEventListener('change', () => { if (!reduceMotion.matches) draw(); });
     draw();
   })();
 
@@ -520,13 +533,17 @@
   ];
 
   const grid = document.getElementById('demoGrid');
+  const demoStatus = document.getElementById('demoStatus');
   let clickCount = 0;
 
   function buildDemo() {
     grid.innerHTML = '';
     for (let i = 0; i < 25; i++) {
-      const b = document.createElement('div');
+      const b = document.createElement('button');
+      b.type = 'button';
       b.className = 'bubble';
+      b.setAttribute('aria-label', `Bubble, row ${Math.floor(i / 5) + 1}, column ${i % 5 + 1}`);
+      b.setAttribute('aria-pressed', 'false');
       b.style.background = DEMO_COLORS[i % DEMO_COLORS.length];
       b.style.boxShadow   = `0 6px 16px rgba(0,0,0,.4)`;
       b.addEventListener('click', () => popDemoBubble(b));
@@ -539,6 +556,7 @@
   function popDemoBubble(el) {
     if (el.classList.contains('popped') || el.classList.contains('popping')) return;
     el.classList.add('popping');
+    el.setAttribute('aria-pressed', 'true');
     el.style.boxShadow = 'none';
     setTimeout(() => {
       el.classList.remove('popping');
@@ -546,11 +564,13 @@
       clickCount++;
       if (clickCount === 25) {
         setTimeout(() => {
-          const msg = document.createElement('div');
-          msg.textContent = '🎉 All Popped!';
-          msg.style.cssText = 'text-align:center;color:#FF6B9D;font-weight:800;font-size:1.2rem;margin-bottom:8px;animation:fadeIn .4s ease';
-          grid.parentElement.insertBefore(msg, grid);
-          setTimeout(() => { msg.remove(); resetDemo(); }, 1400);
+          demoStatus.textContent = '🎉 All Popped!';
+          setTimeout(() => {
+            const hadFocus = grid.contains(document.activeElement);
+            demoStatus.textContent = '';
+            resetDemo();
+            if (hadFocus) grid.firstElementChild.focus();
+          }, 1400);
         }, 200);
       }
     }, 200);
