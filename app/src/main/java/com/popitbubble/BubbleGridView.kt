@@ -8,6 +8,7 @@ import android.graphics.*
 import android.os.Build
 import android.os.Bundle
 import android.os.Parcelable
+import android.os.SystemClock
 import android.os.VibrationEffect
 import android.os.Vibrator
 import android.os.VibratorManager
@@ -114,6 +115,8 @@ class BubbleGridView @JvmOverloads constructor(
             else -> null
         }
     }
+
+    private var lastVibrateMs = 0L
 
     // Last position of each pointer id, so a move pops everything along the
     // finger's path, not just where it is when the frame's event arrives.
@@ -450,7 +453,7 @@ class BubbleGridView @JvmOverloads constructor(
     private fun popAlong(x0: Float, y0: Float, x1: Float, y1: Float) {
         for ((index, bubble) in bubbles.withIndex()) {
             if (!bubble.isPopped &&
-                GridMath.segmentTouches(x0, y0, x1, y1, bubble.cx, bubble.cy, bubble.radius)
+                GridMath.segmentTouches(x0, y0, x1, y1, bubble.cx, bubble.cy, GridMath.touchRadius(bubble.radius))
             ) {
                 popBubble(index)
             }
@@ -493,6 +496,10 @@ class BubbleGridView @JvmOverloads constructor(
 
     @Suppress("DEPRECATION")
     private fun vibrate() {
+        // Each call restarts the effect, so a fast swipe would blur into one long buzz.
+        val now = SystemClock.uptimeMillis()
+        if (now - lastVibrateMs < MIN_VIBRATE_GAP_MS) return
+        lastVibrateMs = now
         try {
             val vibrator = vibrator ?: return
             val effect = popEffect
@@ -542,7 +549,7 @@ class BubbleGridView @JvmOverloads constructor(
         private val bounds = Rect()
 
         override fun getVirtualViewAt(x: Float, y: Float): Int {
-            val index = bubbles.indexOfFirst { GridMath.isTouching(x, y, it.cx, it.cy, it.radius) }
+            val index = bubbles.indexOfFirst { GridMath.isTouching(x, y, it.cx, it.cy, GridMath.touchRadius(it.radius)) }
             return if (index >= 0) index else INVALID_ID
         }
 
@@ -590,6 +597,7 @@ class BubbleGridView @JvmOverloads constructor(
         const val MAX_POINTERS = 32
         /** Resting scale of a popped bubble, where the pop animation ends. */
         const val POPPED_SCALE = 0.88f
+        const val MIN_VIBRATE_GAP_MS = 40L
         const val KEY_SUPER = "super"
         const val KEY_COLS = "cols"
         const val KEY_ROWS = "rows"

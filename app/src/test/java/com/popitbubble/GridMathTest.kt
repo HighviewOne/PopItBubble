@@ -14,6 +14,19 @@ class GridMathTest {
         assertEquals(60f * 0.42f, r, 0.001f)
     }
 
+    // ── touchRadius ───────────────────────────────────────────────────────────
+
+    @Test
+    fun `touchRadius is a bit larger than the bubble but never overlaps a neighbour`() {
+        val cell = 100f
+        val r = GridMath.bubbleRadius(cell, cell)
+        val touch = GridMath.touchRadius(r)
+        // A tap just off the visible edge counts...
+        assertTrue(GridMath.isTouching(r + 3f, 0f, 0f, 0f, touch))
+        // ...but the midpoint between two bubbles belongs to neither.
+        assertTrue(touch < cell / 2f)
+    }
+
     // ── segmentTouches ────────────────────────────────────────────────────────
 
     @Test

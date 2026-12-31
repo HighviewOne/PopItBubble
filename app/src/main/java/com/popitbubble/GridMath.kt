@@ -10,6 +10,13 @@ object GridMath {
     fun bubbleRadius(cellWidth: Float, cellHeight: Float, fillFactor: Float = 0.42f): Float =
         minOf(cellWidth, cellHeight) * fillFactor
 
+    /**
+     * Touch radius for a bubble drawn at [radius]: 15% larger, so a tap just
+     * off the edge still counts. At the default fill factor it stays under half
+     * a cell, so neighbouring touch areas never overlap.
+     */
+    fun touchRadius(radius: Float): Float = radius * 1.15f
+
     /** Returns the (cx, cy) centre of a cell at [row, col]. */
     fun bubbleCenter(
         col: Int, row: Int,
