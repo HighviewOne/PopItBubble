@@ -11,7 +11,8 @@ import kotlinx.coroutines.launch
 import java.io.ByteArrayOutputStream
 import java.io.DataOutputStream
 import java.io.File
-import java.util.concurrent.ConcurrentHashMap
+import java.io.IOException
+import java.util.concurrent.CopyOnWriteArrayList
 import java.util.concurrent.atomic.AtomicInteger
 import kotlin.math.*
 import kotlin.random.Random
@@ -22,10 +23,10 @@ class SoundManager(context: Context) {
     private val appContext = context.applicationContext
 
     private val soundPool: SoundPool
-    private val popSoundIds = mutableListOf<Int>()
-    // Written from SoundPool's load-complete callback (worker thread),
-    // read from playPop() on the UI thread — must be thread-safe.
-    private val loadedSounds: MutableSet<Int> = ConcurrentHashMap.newKeySet()
+    // Only sounds that finished loading, so a slow or failed one is never picked.
+    // Written from SoundPool's load-complete callback, read from playPop() on
+    // the UI thread — must be thread-safe.
+    private val loadedSounds = CopyOnWriteArrayList<Int>()
     private val currentIndex = AtomicInteger(0)
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
@@ -51,7 +52,11 @@ class SoundManager(context: Context) {
         // Generate or load 4 pop sound variations asynchronously
         scope.launch {
             for (i in 0 until 4) {
-                loadOrGenerateSound(i)
+                try {
+                    loadOrGenerateSound(i)
+                } catch (_: IOException) {
+                    // Full or cleared cache: go without this variation rather than crash.
+                }
             }
         }
     }
@@ -91,22 +96,19 @@ class SoundManager(context: Context) {
 
             // Write to a temp file and rename, so a process killed mid-write
             // can't leave a truncated WAV that looks valid on the next launch.
-            val tmp = File(file.parentFile, file.name + ".tmp")
-            tmp.writeBytes(buildWavFile(pcm, sampleRate))
-            if (!tmp.renameTo(file)) {
-                tmp.delete()
-                return
+            // The name is unique because a recreated activity's SoundManager can
+            // be writing the same variation.
+            val tmp = File.createTempFile(file.name, ".tmp", appContext.cacheDir)
+            try {
+                tmp.writeBytes(buildWavFile(pcm, sampleRate))
+                if (!tmp.renameTo(file)) return
+            } finally {
+                tmp.delete()  // no-op once renamed
             }
         }
 
-        val id = synchronized(poolLock) {
-            if (released) return
-            soundPool.load(file.absolutePath, 1)
-        }
-        if (id > 0) {
-            synchronized(popSoundIds) {
-                popSoundIds.add(id)
-            }
+        synchronized(poolLock) {
+            if (!released) soundPool.load(file.absolutePath, 1)
         }
     }
 
@@ -149,17 +151,12 @@ class SoundManager(context: Context) {
     }
 
     fun playPop() {
-        val ids = synchronized(popSoundIds) { popSoundIds.toList() }
-        if (ids.isEmpty()) return
-        
-        val index = currentIndex.getAndIncrement()
-        val id = ids[index % ids.size]
-        if (id in loadedSounds) {
-            val pitch = 0.85f + Random.nextFloat() * 0.3f
-            val vol = 0.8f + Random.nextFloat() * 0.2f
-            synchronized(poolLock) {
-                if (!released) soundPool.play(id, vol, vol, 1, 0, pitch)
-            }
+        if (loadedSounds.isEmpty()) return
+        val id = loadedSounds[currentIndex.getAndIncrement() % loadedSounds.size]
+        val pitch = 0.85f + Random.nextFloat() * 0.3f
+        val vol = 0.8f + Random.nextFloat() * 0.2f
+        synchronized(poolLock) {
+            if (!released) soundPool.play(id, vol, vol, 1, 0, pitch)
         }
     }
 

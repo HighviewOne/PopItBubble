@@ -145,10 +145,12 @@ class MainActivity : AppCompatActivity() {
         super.onSaveInstanceState(outState)
         outState.putBoolean(KEY_CHALLENGE_MODE, challengeMode)
         // The grid saves its own popped bubbles; carry an unfinished run's clock with it.
-        if (runInProgress()) {
-            val elapsed = if (pausedElapsedMs >= 0) pausedElapsedMs
-                else SystemClock.elapsedRealtime() - binding.chronometer.base
-            outState.putLong(KEY_RUN_ELAPSED, elapsed)
+        // Banked time first: recreated again before its first layout, the grid is
+        // still empty, so runInProgress() can't tell that a run is waiting.
+        if (pausedElapsedMs >= 0) {
+            outState.putLong(KEY_RUN_ELAPSED, pausedElapsedMs)
+        } else if (runInProgress()) {
+            outState.putLong(KEY_RUN_ELAPSED, SystemClock.elapsedRealtime() - binding.chronometer.base)
         }
     }
 
