@@ -52,21 +52,20 @@
 3. Pop all bubbles as fast as you can. The clock stops the moment the last bubble pops.
 4. Your time is shown in the celebration overlay (e.g. `🎉 4.2s! 🎉`).
 5. If it's your fastest run on that grid size, it's saved as your **personal best** and shown next to the timer. Each grid size keeps its own record.
-6. Tap ↺ (under the toolbar, or in it) to reset and try again. Best times persist across sessions.
+6. Tap ↺ (next to the pop counter) to reset and try again. Best times persist across sessions.
 
 ---
 
 ## What's New
 
-New in v1.4.1:
+New in v1.4.2:
 
-- 👆 **Fast swipes pop everything they cross** — a quick flick across a row no longer skips bubbles
-- 💾 **The board survives** changing font size or language, or switching to split screen; an unfinished Challenge run keeps its time
-- ⏸️ **The Challenge clock pauses** while the app is in the background, and a best time is saved the moment the last bubble pops
-- 📳 **Crisper haptics** on phones with a built-in click effect
-- ✅ **Grid Size and Color Theme menus** show which one you're using
+- 🔄 **Reset moved next to the counter** — it used to cover the bottom-right bubble on big grids
+- ♿ **Better with TalkBack** — Settings switches say their names, and clearing the board is announced
+- 🔊 **No more silent pops** while the sounds are still loading
+- ⌨️ **Keyboard focus is visible** — a white ring shows the selected bubble
 
-Earlier in v1.4.0: a best time per grid size, TalkBack support, an adaptive launcher icon and translatable text. In v1.3.0: Android 15 edge-to-edge support, sprite rendering and a release-signed ~1.2 MB APK.
+Earlier in v1.4.1: fast swipes pop everything they cross, the board survives font size changes and split screen, and the Challenge clock pauses in the background. In v1.4.0: a best time per grid size, TalkBack support, an adaptive launcher icon and translatable text. In v1.3.0: Android 15 edge-to-edge support, sprite rendering and a release-signed ~1.2 MB APK.
 
 See [CHANGELOG.md](CHANGELOG.md) for the full history.
 
@@ -75,7 +74,7 @@ See [CHANGELOG.md](CHANGELOG.md) for the full history.
 ## How to Build
 
 ### Requirements
-- An Android Studio release that supports **AGP 9.4** (see the [compatibility table](https://developer.android.com/build/releases/gradle-plugin))
+- An Android Studio release that supports **AGP 9.5** (see the [compatibility table](https://developer.android.com/build/releases/gradle-plugin))
 - JDK 17
 - Android SDK with the **API level 37** platform (compileSdk 37, targetSdk 35)
 

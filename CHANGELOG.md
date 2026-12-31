@@ -1,5 +1,21 @@
 # Changelog
 
+## 1.4.2
+
+### Fixed
+- The Reset button no longer covers the bottom-right bubble. On big grids, tapping that bubble reset the game.
+- TalkBack reads the name of each Settings switch, and tapping anywhere on the row toggles it.
+- TalkBack announces "All Popped!" when the board is cleared.
+- Popped bubbles and the Challenge clock survive the screen being recreated twice in quick succession.
+- Pops are no longer silent when one of the sounds is still loading or failed to load.
+- A failed sound file write (such as full storage) no longer crashes the app.
+
+### Changed
+- One Reset button, next to the pop counter. The toolbar icon is gone.
+- The bubble with keyboard focus has a white ring.
+- Releases stop if the signing key is missing, instead of publishing a debug-signed APK.
+- Toolchain: AGP 9.5.3, Kotlin 2.5.0, Gradle 9.9.4, core-ktx 1.20.0.
+
 ## 1.4.1
 
 ### Fixed

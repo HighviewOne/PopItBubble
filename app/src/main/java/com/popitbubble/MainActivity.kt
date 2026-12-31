@@ -281,7 +281,6 @@ class MainActivity : AppCompatActivity() {
 
     override fun onOptionsItemSelected(item: MenuItem): Boolean {
         return when (item.itemId) {
-            R.id.menu_reset    -> { resetGame(); true }
             R.id.menu_challenge -> { toggleChallengeMode(); true }
             R.id.menu_settings -> { startActivity(Intent(this, SettingsActivity::class.java)); true }
             else -> {
