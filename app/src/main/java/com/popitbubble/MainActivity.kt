@@ -86,7 +86,7 @@ class MainActivity : AppCompatActivity() {
             }
         }
 
-        binding.fabReset.setOnClickListener { resetGame() }
+        binding.btnReset.setOnClickListener { resetGame() }
 
         updateBestTimeLabel()
     }
@@ -94,7 +94,7 @@ class MainActivity : AppCompatActivity() {
     /**
      * Pads the root by the system bar insets. With targetSdk 35, Android 15
      * draws apps edge-to-edge, so without this the toolbar sits under the
-     * status bar and the FAB under the navigation bar.
+     * status bar and the bottom bubbles under the navigation bar.
      */
     private fun applySystemBarInsets(root: View) {
         ViewCompat.setOnApplyWindowInsetsListener(root) { v, insets ->
@@ -198,14 +198,16 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun showAllPoppedCelebration(timeStr: String?) {
+        // Shown before the text is set, and not fully transparent: TalkBack only
+        // announces a live region's new text if the view counts as visible.
+        binding.tvAllPopped.visibility = View.VISIBLE
+        binding.tvAllPopped.alpha  = CELEBRATION_START_ALPHA
         binding.tvAllPopped.text = if (timeStr != null) getString(R.string.all_popped_time_format, timeStr)
             else getString(R.string.all_popped)
-        binding.tvAllPopped.visibility = View.VISIBLE
-        binding.tvAllPopped.alpha  = 0f
         binding.tvAllPopped.scaleX = 0.5f
         binding.tvAllPopped.scaleY = 0.5f
 
-        val fadeIn = ObjectAnimator.ofFloat(binding.tvAllPopped, "alpha", 0f, 1f)
+        val fadeIn = ObjectAnimator.ofFloat(binding.tvAllPopped, "alpha", CELEBRATION_START_ALPHA, 1f)
         val scaleX = ObjectAnimator.ofFloat(binding.tvAllPopped, "scaleX", 0.5f, 1.1f, 1f)
         val scaleY = ObjectAnimator.ofFloat(binding.tvAllPopped, "scaleY", 0.5f, 1.1f, 1f)
         scaleX.interpolator = BounceInterpolator()
@@ -309,6 +311,7 @@ class MainActivity : AppCompatActivity() {
     private companion object {
         const val KEY_CHALLENGE_MODE = "challengeMode"
         const val KEY_RUN_ELAPSED = "runElapsedMs"
+        const val CELEBRATION_START_ALPHA = 0.05f
 
         val gridSizeMenuIds = mapOf(
             4 to R.id.menu_4x4, 5 to R.id.menu_5x5, 6 to R.id.menu_6x6, 7 to R.id.menu_7x7

@@ -7,9 +7,6 @@ updates:
       interval: weekly
       day: monday
     open-pull-requests-limit: 5
-    labels:
-      - dependencies
-      - gradle
     groups:
       androidx:
         patterns:
@@ -25,6 +22,3 @@ updates:
     schedule:
       interval: weekly
       day: monday
-    labels:
-      - dependencies
-      - github-actions

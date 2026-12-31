@@ -52,7 +52,7 @@
 3. Pop all bubbles as fast as you can. The clock stops the moment the last bubble pops.
 4. Your time is shown in the celebration overlay (e.g. `🎉 4.2s! 🎉`).
 5. If it's your fastest run on that grid size, it's saved as your **personal best** and shown next to the timer. Each grid size keeps its own record.
-6. Tap ↺ (FAB or menu) to reset and try again. Best times persist across sessions.
+6. Tap ↺ (under the toolbar, or in it) to reset and try again. Best times persist across sessions.
 
 ---
 
