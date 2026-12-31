@@ -130,7 +130,7 @@ PopItBubble/
 │       ├── BubblePopTest.kt      # Espresso UI tests
 │       └── PrefsTest.kt          # Settings storage and best-time migration
 ├── docs/                         # GitHub Pages landing page + assets
-└── tools/                        # Python scripts that generate docs/assets images
+└── tools/                        # Script that generates the README banner
 ```
 
 ### Architecture
