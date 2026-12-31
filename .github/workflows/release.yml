@@ -65,11 +65,14 @@ jobs:
              "release/PopItBubble-${GITHUB_REF_NAME}.apk"
           apksigner=$(ls "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)
           "$apksigner" verify --print-certs "release/PopItBubble-${GITHUB_REF_NAME}.apk"
+          # Same file under a fixed name, so the website can link straight to
+          # releases/latest/download/PopItBubble.apk.
+          cp "release/PopItBubble-${GITHUB_REF_NAME}.apk" release/PopItBubble.apk
 
       - name: Create GitHub Release
         uses: softprops/action-gh-release@4b16ca36ffa01f3b44351ceb81325d21f48602d5 # v3.1.1
         with:
           name: "PopItBubble ${{ github.ref_name }}"
           generate_release_notes: true
-          files: release/PopItBubble-*.apk
+          files: release/PopItBubble*.apk
           fail_on_unmatched_files: true

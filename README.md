@@ -36,7 +36,7 @@
 | 🎨 **6 Color Themes** | Rainbow, Pink, Blue, Pastel, ⚡ Neon, 🍬 Candy |
 | 📐 **4 Grid Sizes** | 4×4, 5×5, 6×6, 7×7 |
 | 🔊 **Pop Sounds** | 4 programmatically-generated WAV variations with pitch randomization |
-| 📳 **Haptic Feedback** | Crisp 25 ms vibration pulse on every pop |
+| 📳 **Haptic Feedback** | Crisp vibration pulse as you pop |
 | 👆 **Multi-Touch** | Drag multiple fingers to pop bubbles in one sweep |
 | ✨ **3D Bubble Rendering** | RadialGradient dome, specular highlight and soft drop shadow, pre-rendered as sprites |
 | 🎉 **Celebration** | Animated overlay + auto-reset when all bubbles are popped |

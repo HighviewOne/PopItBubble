@@ -73,7 +73,8 @@ class SoundManager(context: Context) {
 
             // Each variation has slightly different pitch and character
             val decayRate = 20.0 + variation * 3.0
-            val toneFreq = 90.0 + variation * 25.0
+            // Low enough to thump, high enough for a phone speaker to reproduce.
+            val toneFreq = 140.0 + variation * 20.0
             val noiseMix = 0.65 - variation * 0.05
             val toneMix = 0.4 + variation * 0.05
 
@@ -153,7 +154,7 @@ class SoundManager(context: Context) {
     fun playPop() {
         if (loadedSounds.isEmpty()) return
         val id = loadedSounds[currentIndex.getAndIncrement() % loadedSounds.size]
-        val pitch = 0.85f + Random.nextFloat() * 0.3f
+        val pitch = 0.92f + Random.nextFloat() * 0.16f
         val vol = 0.8f + Random.nextFloat() * 0.2f
         synchronized(poolLock) {
             if (!released) soundPool.play(id, vol, vol, 1, 0, pitch)
@@ -169,6 +170,6 @@ class SoundManager(context: Context) {
     }
 
     private companion object {
-        const val SYNTH_VERSION = 1
+        const val SYNTH_VERSION = 2
     }
 }
