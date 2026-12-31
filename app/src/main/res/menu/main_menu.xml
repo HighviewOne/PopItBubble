@@ -3,12 +3,6 @@
     xmlns:app="http://schemas.android.com/apk/res-auto">
 
     <item
-        android:id="@+id/menu_reset"
-        android:title="@string/reset"
-        android:icon="@drawable/ic_refresh"
-        app:showAsAction="ifRoom"/>
-
-    <item
         android:id="@+id/menu_grid_size"
         android:title="@string/grid_size"
         app:showAsAction="never">
