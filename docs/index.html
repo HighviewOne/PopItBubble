@@ -319,6 +319,10 @@
       .bubble { width: 44px; height: 44px; }
       .pop-grid { gap: 8px; padding: 16px; }
     }
+    /* Keeps headings clear of the sticky nav when jumping to a section. */
+    [id] { scroll-margin-top: 72px; }
+    /* Fingers pop bubbles here instead of scrolling the page. */
+    .pop-grid { touch-action: none; }
     .bubble:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
     @media (prefers-reduced-motion: reduce) {
       html { scroll-behavior: auto; }
@@ -370,7 +374,7 @@
   <section id="demo" style="padding-top:0;">
     <div class="section-title">
       <h2>Try It Right Here 👆</h2>
-      <p>Click the bubbles below to get a feel for the app</p>
+      <p>Tap or drag across the bubbles below to get a feel for the app</p>
     </div>
     <div class="demo-wrap">
       <div>
@@ -406,7 +410,7 @@
       <div class="feature-card">
         <div class="feature-icon">📳</div>
         <h3>Haptic Feedback</h3>
-        <p>Every pop comes with a crisp 25ms vibration pulse — just like the real thing.</p>
+        <p>Every pop comes with a crisp vibration pulse — just like the real thing.</p>
       </div>
       <div class="feature-card">
         <div class="feature-icon">👆</div>
@@ -547,7 +551,6 @@
       b.style.background = DEMO_COLORS[i % DEMO_COLORS.length];
       b.style.boxShadow   = `0 6px 16px rgba(0,0,0,.4)`;
       b.addEventListener('click', () => popDemoBubble(b));
-      b.addEventListener('touchstart', (e) => { e.preventDefault(); popDemoBubble(b); }, { passive: false });
       grid.appendChild(b);
     }
     clickCount = 0;
@@ -574,6 +577,34 @@
         }, 200);
       }
     }, 200);
+  }
+
+  // Press and drag to pop, tracing each pointer's path so fast swipes don't skip
+  // bubbles. Keyboard and screen readers use the click handler instead.
+  const lastPoint = new Map();
+  function popAlong(from, to) {
+    const steps = Math.max(1, Math.ceil(Math.hypot(to.x - from.x, to.y - from.y) / 10));
+    for (let i = 0; i <= steps; i++) {
+      const el = document.elementFromPoint(
+        from.x + (to.x - from.x) * i / steps, from.y + (to.y - from.y) * i / steps);
+      if (el && el.parentElement === grid) popDemoBubble(el);
+    }
+  }
+  grid.addEventListener('pointerdown', (e) => {
+    if (e.button !== 0) return;
+    const p = { x: e.clientX, y: e.clientY };
+    lastPoint.set(e.pointerId, p);
+    popAlong(p, p);
+  });
+  window.addEventListener('pointermove', (e) => {
+    const from = lastPoint.get(e.pointerId);
+    if (!from) return;
+    const to = { x: e.clientX, y: e.clientY };
+    lastPoint.set(e.pointerId, to);
+    popAlong(from, to);
+  });
+  for (const type of ['pointerup', 'pointercancel']) {
+    window.addEventListener(type, (e) => lastPoint.delete(e.pointerId));
   }
 
   function resetDemo() {
