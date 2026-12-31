@@ -217,7 +217,8 @@ class BubbleGridView @JvmOverloads constructor(
         putParcelable(KEY_SUPER, super.onSaveInstanceState())
         putInt(KEY_COLS, cols)
         putInt(KEY_ROWS, rows)
-        putBooleanArray(KEY_POPPED, poppedFlags())
+        // Saved again before the first layout: the restored flags are still pending.
+        putBooleanArray(KEY_POPPED, pendingPopped ?: poppedFlags())
     }
 
     override fun onRestoreInstanceState(state: Parcelable?) {
@@ -341,6 +342,7 @@ class BubbleGridView @JvmOverloads constructor(
         for (bubble in bubbles) {
             drawBubble(canvas, bubble)
         }
+        drawFocusRing(canvas)
     }
 
     private fun drawBubble(canvas: Canvas, b: Bubble) {
@@ -351,6 +353,14 @@ class BubbleGridView @JvmOverloads constructor(
         canvas.scale(b.animScale, b.animScale)
         canvas.drawBitmap(sprite, -spriteHalf.toFloat(), -spriteHalf.toFloat(), spritePaint)
         canvas.restore()
+    }
+
+    /** Rings the bubble that has keyboard (or D-pad) focus. */
+    private fun drawFocusRing(canvas: Canvas) {
+        val b = bubbles.getOrNull(a11yHelper.keyboardFocusedVirtualViewId) ?: return
+        strokePaint.strokeWidth = b.radius * 0.1f
+        strokePaint.color = Color.WHITE
+        canvas.drawCircle(b.cx, b.cy, b.radius * 1.08f, strokePaint)
     }
 
     private fun drawInflatedBubble(canvas: Canvas, r: Float, color: Int) {
@@ -536,6 +546,8 @@ class BubbleGridView @JvmOverloads constructor(
             return if (index >= 0) index else INVALID_ID
         }
 
+        override fun onVirtualViewKeyboardFocusChanged(virtualViewId: Int, hasFocus: Boolean) = invalidate()
+
         override fun getVisibleVirtualViews(virtualViewIds: MutableList<Int>) {
             virtualViewIds.addAll(bubbles.indices)
         }
@@ -559,6 +571,7 @@ class BubbleGridView @JvmOverloads constructor(
                 (b.cx + b.radius).toInt(), (b.cy + b.radius).toInt()
             )
             node.setBoundsInParent(bounds)
+            node.isClickable = !b.isPopped
             if (!b.isPopped) node.addAction(AccessibilityNodeInfoCompat.AccessibilityActionCompat.ACTION_CLICK)
         }
 

@@ -3,7 +3,9 @@ package com.popitbubble
 import android.content.Context
 import android.graphics.Color
 import android.graphics.Rect
+import android.os.Parcelable
 import android.os.SystemClock
+import android.util.SparseArray
 import android.view.MotionEvent
 import android.view.View
 import androidx.core.view.WindowInsetsCompat
@@ -161,6 +163,25 @@ class BubblePopTest {
             (2 until 25).forEach { assertTrue(grid.accessibilityClickForTest(it)) }
         }
         onView(withId(R.id.tvBestTime)).check(matches(withText(startsWith("Best: "))))
+    }
+
+    @Test
+    fun popped_bubbles_survive_a_second_save_before_layout() {
+        scenario.onActivity { activity ->
+            val grid = activity.findViewById<BubbleGridView>(R.id.bubbleGridView)
+            listOf(0, 6, 12).forEach { assertTrue(grid.accessibilityClickForTest(it)) }
+            val first = SparseArray<Parcelable>().also { grid.saveHierarchyState(it) }
+
+            // Restored but never laid out, then saved again.
+            val unlaid = BubbleGridView(activity).apply { id = R.id.bubbleGridView }
+            unlaid.restoreHierarchyState(first)
+            val second = SparseArray<Parcelable>().also { unlaid.saveHierarchyState(it) }
+
+            val restored = BubbleGridView(activity).apply { id = R.id.bubbleGridView }
+            restored.restoreHierarchyState(second)
+            restored.layout(0, 0, 500, 500)
+            assertEquals(3, restored.getPoppedCount())
+        }
     }
 
     // ── Menu checkmarks ───────────────────────────────────────────────────────

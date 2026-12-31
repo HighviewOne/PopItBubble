@@ -194,7 +194,7 @@ R8-shrunk APK, add these repository secrets:
 | `KEY_ALIAS` | key alias |
 | `KEY_PASSWORD` | key password |
 
-Without them the workflow publishes a debug-signed APK and logs a warning.
+Without them the release workflow stops with an error.
 
 For local signed builds, create a gitignored `keystore.properties` at the repo root.
 Run these as two separate steps; pasting them together makes `read` take the next
