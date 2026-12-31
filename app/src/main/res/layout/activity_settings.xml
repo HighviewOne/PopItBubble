@@ -12,54 +12,33 @@
         android:background="@color/toolbar_bg"
         android:elevation="4dp"/>
 
+    <!-- The label is the switch's own text, so TalkBack reads it and the whole row toggles. -->
     <!-- Sound -->
-    <LinearLayout
+    <androidx.appcompat.widget.SwitchCompat
+        android:id="@+id/switchSound"
         android:layout_width="match_parent"
-        android:layout_height="64dp"
-        android:orientation="horizontal"
-        android:gravity="center_vertical"
+        android:layout_height="wrap_content"
+        android:minHeight="64dp"
         android:paddingStart="24dp"
-        android:paddingEnd="24dp">
-
-        <TextView
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:text="@string/pref_pop_sounds"
-            android:textColor="@color/text_primary"
-            android:textSize="16sp"/>
-
-        <androidx.appcompat.widget.SwitchCompat
-            android:id="@+id/switchSound"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"/>
-    </LinearLayout>
+        android:paddingEnd="24dp"
+        android:text="@string/pref_pop_sounds"
+        android:textColor="@color/text_primary"
+        android:textSize="16sp"/>
 
     <View android:layout_width="match_parent" android:layout_height="1dp"
         android:background="#1AFFFFFF"/>
 
     <!-- Haptics -->
-    <LinearLayout
+    <androidx.appcompat.widget.SwitchCompat
+        android:id="@+id/switchHaptic"
         android:layout_width="match_parent"
-        android:layout_height="64dp"
-        android:orientation="horizontal"
-        android:gravity="center_vertical"
+        android:layout_height="wrap_content"
+        android:minHeight="64dp"
         android:paddingStart="24dp"
-        android:paddingEnd="24dp">
-
-        <TextView
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:text="@string/pref_haptics"
-            android:textColor="@color/text_primary"
-            android:textSize="16sp"/>
-
-        <androidx.appcompat.widget.SwitchCompat
-            android:id="@+id/switchHaptic"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"/>
-    </LinearLayout>
+        android:paddingEnd="24dp"
+        android:text="@string/pref_haptics"
+        android:textColor="@color/text_primary"
+        android:textSize="16sp"/>
 
     <View android:layout_width="match_parent" android:layout_height="1dp"
         android:background="#1AFFFFFF"/>

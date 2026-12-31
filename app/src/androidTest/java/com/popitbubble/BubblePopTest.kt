@@ -2,6 +2,7 @@ package com.popitbubble
 
 import android.content.Context
 import android.graphics.Color
+import android.graphics.Rect
 import android.os.SystemClock
 import android.view.MotionEvent
 import android.view.View
@@ -188,11 +189,22 @@ class BubblePopTest {
     // ── Reset ─────────────────────────────────────────────────────────────────
 
     @Test
-    fun reset_fab_restores_counter_to_zero() {
+    fun reset_button_restores_counter_to_zero() {
         onView(withId(R.id.bubbleGridView)).perform(click())
-        onView(withId(R.id.fabReset)).perform(click())
+        onView(withId(R.id.btnReset)).perform(click())
         onView(withId(R.id.tvCounter))
             .check(matches(withText("0 / 25")))
+    }
+
+    @Test
+    fun reset_button_does_not_cover_the_grid() {
+        scenario.onActivity { activity ->
+            val button = Rect()
+            val grid = Rect()
+            assertTrue(activity.findViewById<View>(R.id.btnReset).getGlobalVisibleRect(button))
+            assertTrue(activity.findViewById<View>(R.id.bubbleGridView).getGlobalVisibleRect(grid))
+            assertFalse("reset button $button overlaps the grid $grid", Rect.intersects(button, grid))
+        }
     }
 
     // ── Challenge Mode ────────────────────────────────────────────────────────
@@ -219,7 +231,7 @@ class BubblePopTest {
     // ── Edge-to-edge (Android 15 draws behind the system bars) ───────────────
 
     @Test
-    fun toolbar_and_reset_button_clear_the_system_bars() {
+    fun toolbar_and_grid_clear_the_system_bars() {
         scenario.onActivity { activity ->
             val root = activity.window.decorView
             val bars = WindowInsetsCompat.toWindowInsetsCompat(root.rootWindowInsets, root)
@@ -229,11 +241,11 @@ class BubblePopTest {
             activity.findViewById<View>(R.id.toolbar).getLocationOnScreen(loc)
             assertTrue("toolbar top ${loc[1]} is under the status bar (${bars.top})", loc[1] >= bars.top)
 
-            val fab = activity.findViewById<View>(R.id.fabReset)
-            fab.getLocationOnScreen(loc)
-            val fabBottom = loc[1] + fab.height
+            val grid = activity.findViewById<View>(R.id.bubbleGridView)
+            grid.getLocationOnScreen(loc)
+            val gridBottom = loc[1] + grid.height
             val limit = root.height - bars.bottom
-            assertTrue("reset button bottom $fabBottom is under the navigation bar ($limit)", fabBottom <= limit)
+            assertTrue("grid bottom $gridBottom is under the navigation bar ($limit)", gridBottom <= limit)
         }
     }
 
@@ -295,6 +307,27 @@ class BubblePopTest {
             assertFalse(grid.accessibilityClickForTest(7))
         }
         onView(withId(R.id.tvCounter)).check(matches(withText("1 / 25")))
+    }
+
+    @Test
+    fun clearing_the_grid_sends_an_announcement_for_talkback() {
+        val automation = InstrumentationRegistry.getInstrumentation().uiAutomation
+        // Throws TimeoutException if the live region never reports the celebration text.
+        automation.executeAndWaitForEvent(
+            {
+                scenario.onActivity { activity ->
+                    val grid = activity.findViewById<BubbleGridView>(R.id.bubbleGridView)
+                    (0 until 25).forEach { assertTrue(grid.accessibilityClickForTest(it)) }
+                }
+            },
+            { event ->
+                val source = event.source
+                source != null && source.isVisibleToUser &&
+                    source.liveRegion == View.ACCESSIBILITY_LIVE_REGION_POLITE &&
+                    source.text?.contains("All Popped!") == true
+            },
+            10_000L
+        )
     }
 
     // ── Theme switching ───────────────────────────────────────────────────────
