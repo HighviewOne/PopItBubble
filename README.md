@@ -58,14 +58,13 @@
 
 ## What's New
 
-New in v1.4.2:
+New in v1.4.3:
 
-- 🔄 **Reset moved next to the counter** — it used to cover the bottom-right bubble on big grids
-- ♿ **Better with TalkBack** — Settings switches say their names, and clearing the board is announced
-- 🔊 **No more silent pops** while the sounds are still loading
-- ⌨️ **Keyboard focus is visible** — a white ring shows the selected bubble
+- 👆 **Easier to hit** — taps just outside a bubble's edge now count
+- 🔊 **A better pop** — a thump that phone speakers can play, with less pitch wobble
+- 📳 **Cleaner swipes** — fast swipes give separate pulses instead of one long buzz
 
-Earlier in v1.4.1: fast swipes pop everything they cross, the board survives font size changes and split screen, and the Challenge clock pauses in the background. In v1.4.0: a best time per grid size, TalkBack support, an adaptive launcher icon and translatable text. In v1.3.0: Android 15 edge-to-edge support, sprite rendering and a release-signed ~1.2 MB APK.
+Earlier in v1.4.2: Reset moved next to the pop counter, better TalkBack support, no silent pops at launch and a visible keyboard focus ring. In v1.4.1: fast swipes pop everything they cross, the board survives font size changes and split screen, and the Challenge clock pauses in the background. In v1.4.0: a best time per grid size, TalkBack support, an adaptive launcher icon and translatable text. In v1.3.0: Android 15 edge-to-edge support, sprite rendering and a release-signed ~1.2 MB APK.
 
 See [CHANGELOG.md](CHANGELOG.md) for the full history.
 
