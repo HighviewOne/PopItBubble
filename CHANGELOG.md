@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.4.3
+
+### Changed
+- Taps just outside a bubble's edge count: the touch area is 15% larger than the bubble.
+- Pop sounds vary less in pitch, and the thump is higher so phone speakers can play it.
+- Fast swipes buzz at most once every 40 ms, so the pulses stay distinct.
+- Releases also include the APK as `PopItBubble.apk`, a fixed name to link to.
+
 ## 1.4.2
 
 ### Fixed
