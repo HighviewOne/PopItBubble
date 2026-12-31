@@ -319,6 +319,8 @@
       .bubble { width: 44px; height: 44px; }
       .pop-grid { gap: 8px; padding: 16px; }
     }
+    .install-steps { max-width: 560px; margin: 32px auto 0; padding-left: 1.4em; text-align: left; line-height: 1.7; }
+    .install-steps li { margin-bottom: 8px; }
     /* Keeps headings clear of the sticky nav when jumping to a section. */
     [id] { scroll-margin-top: 72px; }
     /* Fingers pop bubbles here instead of scrolling the page. */
@@ -452,17 +454,23 @@
   <section style="padding-top:0;">
     <div id="download">
       <h2>Get PopItBubble Free</h2>
-      <p>Download the APK and sideload it on any Android device (API 24+)</p>
-      <a href="https://github.com/HighviewOne/PopItBubble/releases/latest" class="btn btn-primary" style="font-size:1.1rem;padding:16px 36px;">
+      <p>A 1.2 MB app for any phone with Android 7.0 or newer. No account, no ads.</p>
+      <a href="https://github.com/HighviewOne/PopItBubble/releases/latest/download/PopItBubble.apk" class="btn btn-primary" style="font-size:1.1rem;padding:16px 36px;">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
           <path d="M5 20h14v-2H5m14-9h-4V3H9v6H5l7 7 7-7z"/>
         </svg>
         Download Latest APK
       </a>
+      <ol class="install-steps">
+        <li>On your phone, tap <strong>Download Latest APK</strong>. If the browser warns about the file type, choose to keep it.</li>
+        <li>Open the downloaded file from the notification or your Downloads folder.</li>
+        <li>If Android says your browser isn't allowed to install unknown apps, tap <strong>Settings</strong>, turn on <strong>Allow from this source</strong>, then go back.</li>
+        <li>Tap <strong>Install</strong>. Google Play Protect may offer to scan the app first, because it isn't from the Play Store.</li>
+      </ol>
       <p class="download-note">
-        Enable <strong>Install from unknown sources</strong> in Android settings before installing.<br>
-        Requires Android 7.0 (Nougat) or higher.<br>
-        Upgrading from v1.2.0 or earlier? Uninstall the old version once first; later updates install normally.
+        You can turn <strong>Allow from this source</strong> off again afterwards.<br>
+        Upgrading from v1.2.0 or earlier? Uninstall the old version once first; later updates install normally.<br>
+        <a href="https://github.com/HighviewOne/PopItBubble/releases" style="color:var(--pink);">All versions and release notes</a>
       </p>
     </div>
   </section>
